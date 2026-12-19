@@ -1,0 +1,30 @@
+name: Android release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - uses: android-actions/setup-android@v3
+      - run: gradle assembleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: supermario-release-${{ github.ref_name }}
+          path: app/build/outputs/apk/release/app-release-unsigned.apk
+          retention-days: 7
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: Super Mario Coin Rush ${{ github.ref_name }}
+          generate_release_notes: true
+          files: app/build/outputs/apk/release/app-release-unsigned.apk
